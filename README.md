@@ -1,2 +1,2 @@
 # Portfolio
-Personal portfolio site for Ritik Kumar — design engineer.
+Personal portfolio site — Design Engineer.
