@@ -203,23 +203,27 @@ themeButton.addEventListener("click", (event) => {
     window.dispatchEvent(new CustomEvent("themechange"));
   };
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // A wobbly orange edge spreads from the mode button over the whole page.
+  // The new mode spreads from the mode button as a growing wobbly contour shape.
   if (!document.startViewTransition || reduced || !event || event.detail === 0) { commit(); return; }
+  const root = document.documentElement;
   const rect = themeButton.getBoundingClientRect();
   const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  const far = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)) * 1.3;
+  const N = 72, phase = Math.random() * 6.28;
+  const shape = (k) => "polygon(" + Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * Math.PI * 2;
+    const wobble = 1 + 0.1 * Math.sin(3 * a + phase) + 0.06 * Math.sin(5 * a + phase * 2) + 0.035 * Math.sin(8 * a - phase);
+    return (cx + Math.cos(a) * far * wobble * k).toFixed(1) + "px " + (cy + Math.sin(a) * far * wobble * k).toFixed(1) + "px";
+  }).join(",") + ")";
+  root.classList.add("mode-switch");
   const transition = document.startViewTransition(commit);
   transition.ready.then(() => {
-    const pts = [];
-    for (let i = 0; i < 72; i++) {
-      const a = (i / 72) * Math.PI * 2;
-      const amp = 1 + 0.06 * Math.sin(a * 5 + 0.7);
-      pts.push((cx + Math.cos(a) * amp).toFixed(1) + "px " + (cy + Math.sin(a) * amp).toFixed(1) + "px");
-    }
-    document.documentElement.animate(
-      { clipPath: ["polygon(" + pts.join(",") + ")", "polygon(-10% -10%, 110% -10%, 110% 110%, -10% 110%)"] },
-      { duration: 900, easing: "cubic-bezier(.7, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+    root.animate(
+      { clipPath: [shape(0.01), shape(1)] },
+      { duration: 900, easing: "cubic-bezier(.65, 0, .35, 1)", pseudoElement: "::view-transition-new(root)" }
     );
   }).catch(() => {});
+  transition.finished.finally(() => root.classList.remove("mode-switch"));
 });
 
 // =========================================================
@@ -431,7 +435,7 @@ document.querySelectorAll("[data-placeholder]").forEach((link) => {
     });
     el.append(sr, line);
   };
-  $$(".skill h3").forEach((h) => makeRoll(h));
+  $$(".legend__name").forEach((h) => makeRoll(h));
   $$(".contact__links a").forEach((a) => {
     const txt = Array.from(a.childNodes).find((c) => c.nodeType === 3 && c.textContent.trim());
     if (!txt) return;
@@ -945,6 +949,7 @@ document.querySelectorAll("[data-placeholder]").forEach((link) => {
     gsap.fromTo(".portrait__img", { yPercent: -3, scale: 1.06 }, { yPercent: 3, scale: 1.06, ease: "none", scrollTrigger: pTrigger });
     gsap.fromTo(".portrait__dot", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: pTrigger });
   }
+
 
   /* ---------- Keep measurements correct after fonts and images settle ---------- */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
