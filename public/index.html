@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio of Ritik Kumar — Design Engineer turning complex ideas into clear digital products.">
+  <meta name="theme-color" content="#ECE9E1">
+  <title>Ritik Kumar — Design Engineer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141412'/%3E%3Ccircle cx='44' cy='20' r='7' fill='%23FF5B1F'/%3E%3Ctext x='10' y='50' font-family='Arial' font-weight='700' font-size='30' fill='%23ECE9E1'%3ERK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) document.documentElement.classList.add('js');
+      if (!reduced && !window.location.hash) document.documentElement.classList.add('pre-on');
+      window.setTimeout(function () {
+        if (!document.documentElement.classList.contains('ready')) document.documentElement.classList.remove('js');
+      }, 4000);
+      window.setTimeout(function () {
+        document.documentElement.classList.remove('pre-on');
+      }, 12000);
+    })();
+  </script>
+</head>
+<body>
+  <div class="pre" aria-hidden="true">
+    <svg class="pre__rings" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="pre__x"></div><div class="pre__y"></div>
+    <div class="pre__dot"></div>
+    <div class="pre__iris"></div>
+    <div class="pre__c pre__tl"><i></i>Ritik Kumar</div>
+    <div class="pre__c pre__tr mono">Design Engineer · Portfolio ’26</div>
+    <div class="pre__c pre__bl mono">
+      <span class="pre__status"><span>Calibrating map</span></span>
+      <span class="pre__coord">N 28.6139° / E 77.2090°</span>
+    </div>
+    <div class="pre__c pre__count" aria-hidden="true">
+      <span class="pre__col"><span class="pre__strip"></span></span><span class="pre__col"><span class="pre__strip"></span></span><span class="pre__col"><span class="pre__strip"></span></span><sup>%</sup>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var root = document.documentElement;
+    if (!root.classList.contains('pre-on')) return;
+    var pre = document.querySelector('.pre');
+    var resolveReveal, resolveDone, reveal = new Promise(function (r) { resolveReveal = r; });
+    var done = new Promise(function (r) { resolveDone = r; });
+    window.preloader = { reveal: reveal, done: done };
+    if (history.scrollRestoration) history.scrollRestoration = 'manual';
+    scrollTo(0, 0);
+
+    // Contour rings around the crosshair.
+    var svg = pre.querySelector('.pre__rings'), NS = 'http://www.w3.org/2000/svg', rings = [];
+    for (var i = 0; i < 8; i++) {
+      var base = 46 + i * 56, ph = i * 1.7, d = '';
+      for (var k = 0; k <= 120; k++) {
+        var t = k / 120 * Math.PI * 2;
+        var r = base * (1 + .075 * Math.sin(3 * t + ph) + .045 * Math.sin(5 * t - ph * 1.3) + .02 * Math.sin(9 * t + ph * .5));
+        d += (k ? 'L' : 'M') + (Math.cos(t) * r * 1.15).toFixed(1) + ' ' + (Math.sin(t) * r).toFixed(1);
+      }
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d + 'Z'); p.setAttribute('pathLength', '1');
+      if (i === 0) p.setAttribute('class', 'is-sig');
+      svg.appendChild(p); rings.push(p);
+    }
+
+    // Rolling counter columns.
+    var strips = pre.querySelectorAll('.pre__strip'), cols = pre.querySelectorAll('.pre__col');
+    for (var s = 0; s < strips.length; s++) { var h = ''; for (var n = 0; n <= 9; n++) h += '<b>' + n + '</b>'; strips[s].innerHTML = h; }
+    var lastDigits = '';
+    var setCount = function (v) {
+      var str = ('00' + v).slice(-3);
+      if (str === lastDigits) return; lastDigits = str;
+      for (var j = 0; j < 3; j++) {
+        strips[j].style.transform = 'translateY(' + (-+str[j] * 10) + '%)';
+        cols[j].classList.toggle('is-mute', j < 2 && +str.slice(0, j + 1) === 0);
+      }
+    };
+
+    // Coordinates resolve digit by digit; the status line steps through the survey.
+    var coord = pre.querySelector('.pre__coord'), FINAL = coord.textContent;
+    var status = pre.querySelector('.pre__status span');
+    var STEPS = [[0, 'Calibrating map'], [.3, 'Plotting contours'], [.62, 'Locating Delhi NCR, IN'], [.97, 'Found you a designer']];
+    var stepAt = -1;
+    var setStatus = function (p) {
+      var idx = 0; for (var q = 0; q < STEPS.length; q++) if (p >= STEPS[q][0]) idx = q;
+      if (idx === stepAt) return; stepAt = idx;
+      status.style.transition = 'none'; status.style.transform = 'translateY(100%)';
+      status.textContent = STEPS[idx][1];
+      status.offsetWidth; status.style.transition = ''; status.style.transform = 'none';
+    };
+    var frame = 0;
+    var setCoord = function (p) {
+      if (frame++ % 3) return;
+      var digits = 0, out = '';
+      for (var c = 0; c < FINAL.length; c++) {
+        var ch = FINAL[c];
+        if (ch >= '0' && ch <= '9') { digits++; out += p > .2 + .75 * (digits / 12) ? ch : String(Math.floor(Math.random() * 10)); }
+        else out += ch;
+      }
+      coord.textContent = out;
+    };
+
+    // Loading milestones give the real target progress.
+    var target = .08, domReady = false, fontsReady = false, loaded = false;
+    var bump = function () { target = .08 + (domReady ? .27 : 0) + (fontsReady ? .25 : 0) + (loaded ? .4 : 0); };
+    document.addEventListener('DOMContentLoaded', function () { domReady = true; bump();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fontsReady = true; bump(); }); else { fontsReady = true; bump(); } });
+    addEventListener('load', function () { domReady = fontsReady = loaded = true; bump(); });
+    // Never hold the loading screen for slow fonts or a slow network.
+    setTimeout(function () { domReady = fontsReady = loaded = true; bump(); }, 2500);
+
+    var MIN = 2.1, t0 = performance.now(), last = t0, shown = 0, finished = false;
+    requestAnimationFrame(function () { pre.classList.add('is-on'); });
+    var tick = function (now) {
+      var el = (now - t0) / 1000;
+      // Time-based easing, so the counter finishes on time even at low frame rates.
+      var dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+      var cap = Math.min(target, el / MIN);
+      shown += (cap - shown) * (1 - Math.exp(-5.2 * dt));
+      if (target >= 1 && el >= MIN && shown > .985) shown = 1;
+      for (var i = 0; i < rings.length; i++) {
+        var a = Math.min(1, Math.max(0, (shown - i * .07) / .42));
+        rings[i].style.strokeDashoffset = (1 - a).toFixed(4);
+      }
+      setCount(Math.round(shown * 100)); setStatus(shown); setCoord(shown);
+      if (shown >= 1 && !finished) { finished = true; coord.textContent = FINAL; setTimeout(out, 380); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    // Everything flies outward, then an iris opens from the crosshair into the hero.
+    var out = function () {
+      pre.classList.add('is-out');
+      var iris = pre.querySelector('.pre__iris');
+      var maxR = Math.hypot(innerWidth, innerHeight) / 2 + 40, dur = 1150, s0 = null, fired = false;
+      var ease = function (x) { return x < .5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+      setTimeout(function () {
+        iris.style.opacity = 1;
+        requestAnimationFrame(function step(now) {
+          if (s0 === null) s0 = now;
+          var x = Math.min(1, (now - s0) / dur), r = ease(x) * maxR;
+          pre.style.setProperty('--r', r.toFixed(1) + 'px');
+          iris.style.width = iris.style.height = (r * 2).toFixed(1) + 'px';
+          iris.style.opacity = String(1 - Math.max(0, (x - .7) / .3));
+          if (!fired && x > .18) { fired = true; if (root.classList.contains('pre-on')) root.classList.replace('pre-on', 'pre-open'); resolveReveal(); }
+          if (x < 1) requestAnimationFrame(step);
+          else { pre.remove(); root.classList.remove('pre-open'); resolveDone(); }
+        });
+      }, 420);
+    };
+  })();
+  </script>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Navigation -->
+  <nav class="nav" id="site-header" aria-label="Primary">
+    <a class="brand" href="#top" aria-label="Ritik Kumar, back to top"><span class="brand__dot" aria-hidden="true"></span>Ritik Kumar</a>
+    <ul class="nav__links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav__end">
+      <button class="mode theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <mask id="mode-mask"><rect x="-6" y="-6" width="36" height="36" fill="#fff"/><circle class="mode__cut" cx="29" cy="3" r="7.2" fill="#000"/></mask>
+          <circle class="mode__orb" cx="12" cy="12" r="5" fill="currentColor" mask="url(#mode-mask)"/>
+          <path class="mode__rays" d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <a class="nav__resume" href="https://x.com/ThatRitikKumar" target="_blank" rel="noopener noreferrer" aria-label="X profile, opens in a new tab">X
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="menu" id="menu" aria-label="Menu" aria-hidden="true">
+    <ol>
+      <li><a href="#work">Work <span>01</span></a></li>
+      <li><a href="#approach">Approach <span>02</span></a></li>
+      <li><a href="#about">About <span>03</span></a></li>
+      <li><a href="#contact">Contact <span>04</span></a></li>
+    </ol>
+    <div class="menu__foot">
+      <a href="https://x.com/ThatRitikKumar" target="_blank" rel="noopener noreferrer">X <span aria-hidden="true">↗</span></a>
+      <span data-clock>Delhi NCR · IST</span>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top" data-nav="paper">
+      <canvas class="hero__map" aria-hidden="true"></canvas>
+      <div class="crosshair" aria-hidden="true">
+        <div class="crosshair__x"></div><div class="crosshair__y"></div>
+        <div class="crosshair__tag">N 28.6139° · E 77.2090°</div>
+      </div>
+      <div class="hero__contours" aria-hidden="true">
+        <svg viewBox="0 0 1440 950" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke="var(--ink)" stroke-opacity=".13" stroke-width="1.2" vector-effect="non-scaling-stroke">
+            <path d="M770 365C800 245 945 155 1090 165C1255 176 1395 260 1425 405C1455 552 1350 700 1175 735C1000 770 790 705 710 560C665 480 700 420 770 365Z"/>
+            <path d="M695 340C735 185 915 80 1100 95C1310 112 1480 225 1505 410C1530 595 1400 775 1180 810C955 845 710 760 610 580C555 480 620 390 695 340Z"/>
+            <path d="M630 310C680 120 890 10 1110 22C1355 36 1540 180 1570 410C1600 640 1440 850 1185 885C920 920 630 820 510 605C445 490 520 365 630 310Z"/>
+            <path d="M560 275C620 50 860 -60 1120 -50C1400 -40 1610 130 1640 415C1670 700 1470 920 1180 960C870 1000 550 880 420 630C350 490 430 335 560 275Z"/>
+            <path d="M500 235C570 -15 835 -140 1130 -150C1450 -160 1680 40 1710 415C1740 790 1470 990 1180 1030C830 1080 480 950 340 660C260 500 350 300 500 235Z"/>
+            <path d="M1130 175C1205 75 1320 55 1390 120C1460 185 1445 300 1370 350C1295 400 1170 365 1130 290C1105 245 1100 210 1130 175Z"/>
+            <path d="M1010 390C1050 320 1140 310 1180 360C1220 410 1195 495 1130 515C1065 535 985 500 975 450C970 425 985 410 1010 390Z"/>
+          </g>
+          <g fill="none" stroke="#FF5B1F" stroke-width="2.2" vector-effect="non-scaling-stroke">
+            <path d="M770 365C800 245 945 155 1090 165C1255 176 1395 260 1425 405C1455 552 1350 700 1175 735C1000 770 790 705 710 560C665 480 700 420 770 365Z"/>
+            <path d="M1010 390C1050 320 1140 310 1180 360C1220 410 1195 495 1130 515C1065 535 985 500 975 450C970 425 985 410 1010 390Z"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero__body">
+        <p class="hero__lede">
+          <span class="sr">Design Engineer turning complex ideas into clear digital products.</span>
+          <span aria-hidden="true">Design Engineer turning complex ideas into <span class="rot"><span class="rot__sizer">clear digital products.</span><span class="rot__in">clear digital products.</span></span></span>
+        </p>
+        <div class="hero__aside">
+          <p>I design thoughtful mobile apps, web platforms and brands — from the first rough sketch to the final polished screen. Open to freelance work and full-time roles.</p>
+          <div class="ctas">
+            <a class="btn btn--ink" href="#work">Selected work
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="#contact">Say hello</a>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="hero__name">
+        <span class="sr">Ritik Kumar</span>
+        <span class="wd" aria-hidden="true">Ritik</span>
+        <span class="wd" aria-hidden="true">Kumar</span>
+      </h1>
+
+      <div class="hero__meta">
+        <span>N 28.6139° / E 77.2090°</span>
+        <span class="m-loc">Delhi NCR, India — <span data-clock>IST</span></span>
+        <span><i class="status__dot" aria-hidden="true"></i>Available for new projects</span>
+      </div>
+    </section>
+
+    <!-- Ticker -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+        <span>Product design</span><i>✦</i><span>Mobile apps</span><i>✦</i><span>Web platforms</span><i>✦</i><span>Design systems</span><i>✦</i><span>Brand identity</span><i>✦</i><span>Prototyping</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- Field notes -->
+    <section class="manifesto" aria-label="Introduction" data-nav="paper">
+      <div class="manifesto__grid">
+        <div class="manifesto__side">
+          <p class="manifesto__label">(00) — Field notes</p>
+          <p class="manifesto__tag hide-mobile">Design · Product · Code</p>
+        </div>
+        <p class="manifesto__quote" data-scrub>
+          A clear screen should answer three things fast: where I am, what I can do and what happens next. I design for <em>that moment.</em>
+        </p>
+        <ul class="manifesto__foot reveal" aria-label="Beliefs">
+          <li>Clarity over noise</li>
+          <li>Speed with care</li>
+          <li>Show, then refine</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Selected work + approach (dark block) -->
+    <div class="panel panel--dark" data-nav="dark">
+      <section class="work section-pad" id="work">
+        <div class="wrap work__wrap">
+          <div class="section-line">
+            <span class="label">(01) — Selected work</span>
+            <span class="label">2024 — 2026</span>
+          </div>
+
+          <div class="work__head">
+            <h2 class="display" data-split>Complex problems.<br>Calm interfaces.</h2>
+            <p class="work__intro reveal">Six sample projects across product strategy, interface design and front-end build — each focused on making complicated work feel simple.</p>
+          </div>
+
+          <div class="work__pin">
+            <div class="work__count" aria-hidden="true">
+              <span><b>01</b> / 06</span>
+              <span>Scroll to explore <i class="work__arrow work__arrow--v" aria-hidden="true">↓</i><i class="work__arrow work__arrow--h" aria-hidden="true">→</i></span>
+            </div>
+            <div class="work__bar" aria-hidden="true"><span class="work__fill"></span></div>
+
+            <div class="projects">
+            <!-- Project 01 -->
+            <article class="project" id="project-01">
+              <div class="project__meta">
+                <span><b>Project 01</b> / 06</span>
+                <span>Web + Mobile · Enterprise</span>
+                <span>2026</span>
+              </div>
+              <div class="project__grid">
+                <figure class="cover cover--atlas" aria-label="Sample interface for Atlas Audit Platform: a planning dashboard beside a phone showing a verified asset.">
+                  <button class="cover__open" type="button" data-project="atlas" aria-label="Open Atlas Audit Platform case study"></button>
+                  <div class="ui-window ui-window--atlas">
+                    <div class="ui-bar"><i></i><i></i><i></i><span>atlas / audits</span></div>
+                    <div class="ui-body">
+                      <div class="ui-side"><b></b><i></i><i></i><i></i><i></i><i></i></div>
+                      <div class="ui-main">
+                        <div class="ui-heading"><strong>Audit planner</strong><span class="ui-pill">+ New audit</span></div>
+                        <div class="ui-statrow">
+                          <div><b>24</b><small>Active</small></div>
+                          <div><b>08</b><small>In review</small></div>
+                          <div><b>96%</b><small>Complete</small></div>
+                        </div>
+                        <div class="ui-chart"><i style="--h:38%"></i><i style="--h:56%"></i><i style="--h:47%"></i><i style="--h:72%"></i><i style="--h:62%"></i><i style="--h:88%"></i><i style="--h:79%"></i><i style="--h:96%"></i></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="phone phone--atlas">
+                    <span class="phone__notch"></span>
+                    <small>VIN match</small>
+                    <strong>Verified</strong>
+                    <div class="phone__check">✓</div>
+                    <p>Asset #A-2041</p>
+                    <span class="phone__btn"></span>
+                  </div>
+                  <figcaption>Fig. 01 — Atlas</figcaption>
+                </figure>
+
+                <div class="project__info">
+                  <p class="project__kicker">01 — Operations platform</p>
+                  <h3>Atlas Audit Platform</h3>
+                  <p class="project__desc">A planning dashboard and field app that guide multi-site audits from the first schedule to a signed-off report.</p>
+                  <dl class="project__facts">
+                    <div><dt>Industry</dt><dd>Audit &amp; compliance</dd></div>
+                    <div><dt>Project</dt><dd>Web app + field app</dd></div>
+                    <div><dt>Focus</dt><dd>Enterprise UX</dd></div>
+                    <div><dt>Year</dt><dd>2026</dd></div>
+                  </dl>
+                  <button class="text-link project__open" type="button" data-project="atlas">Open case study <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 02 -->
+            <article class="project" id="project-02">
+              <div class="project__meta">
+                <span><b>Project 02</b> / 06</span>
+                <span>Mobile · Android</span>
+                <span>2025</span>
+              </div>
+              <div class="project__grid">
+                <figure class="cover cover--field" aria-label="Sample field service app screens: a route map and a next-job card on two phones.">
+                  <button class="cover__open" type="button" data-project="field" aria-label="Open Fieldflow Service App case study"></button>
+                  <div class="cover__note">Field app · Today</div>
+                  <div class="phone phone--field1">
+                    <span class="phone__notch"></span>
+                    <small>Route · 08:30</small>
+                    <div class="mini-map"><i class="road road--a"></i><i class="road road--b"></i><i class="road road--c"></i><span class="map-pin map-pin--a"></span><span class="map-pin map-pin--b"></span><span class="map-pin map-pin--c"></span></div>
+                    <div class="phone__row"><b>4 stops</b><span>32 min</span></div>
+                  </div>
+                  <div class="phone phone--field2">
+                    <span class="phone__notch"></span>
+                    <small>Next job</small>
+                    <strong>Northgate site</strong>
+                    <div class="job-row"><b>09:15</b><span>Inspect + report</span></div>
+                    <div class="job-row job-row--soft"><b>10:40</b><span>Replace sensor</span></div>
+                    <span class="phone__btn"></span>
+                  </div>
+                  <div class="field-chip"><b>3</b><span>jobs today</span></div>
+                  <figcaption>Fig. 02 — Fieldflow</figcaption>
+                </figure>
+
+                <div class="project__info">
+                  <p class="project__kicker">02 — Mobile workspace</p>
+                  <h3>Fieldflow Service App</h3>
+                  <p class="project__desc">A mobile workspace for field technicians: jobs, routes, assets and reports in one hand.</p>
+                  <dl class="project__facts">
+                    <div><dt>Role</dt><dd>Product designer</dd></div>
+                    <div><dt>Team</dt><dd>1 PM · 3 engineers</dd></div>
+                    <div><dt>Platform</dt><dd>Android, mobile-first</dd></div>
+                    <div><dt>Timeline</dt><dd>12 weeks</dd></div>
+                  </dl>
+                  <button class="text-link project__open" type="button" data-project="field">Open case study <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 03 -->
+            <article class="project" id="project-03">
+              <div class="project__meta">
+                <span><b>Project 03</b> / 06</span>
+                <span>Web · Enterprise SaaS</span>
+                <span>2026</span>
+              </div>
+              <div class="project__grid">
+                <figure class="cover cover--fleet" aria-label="Sample fleet dashboard with a live route map, summary figures and a list of loads.">
+                  <button class="cover__open" type="button" data-project="fleet" aria-label="Open Fleetbase Operations case study"></button>
+                  <div class="ui-window ui-window--fleet">
+                    <div class="ui-bar"><i></i><i></i><i></i><span>fleetbase / live</span></div>
+                    <div class="ui-body">
+                      <div class="fleet-map">
+                        <i class="road road--a"></i><i class="road road--b"></i><i class="road road--c"></i>
+                        <span class="map-pin map-pin--a"></span><span class="map-pin map-pin--b"></span><span class="map-pin map-pin--c"></span>
+                        <span class="fleet-tag">42 on route</span>
+                      </div>
+                      <div class="fleet-list">
+                        <div class="ui-heading"><strong>Live loads</strong><span class="ui-pill">On time</span></div>
+                        <div class="fleet-row"><b>LD-2041</b><span>North depot</span><em class="ok">On time</em></div>
+                        <div class="fleet-row"><b>LD-2088</b><span>East depot</span><em class="warn">Delayed</em></div>
+                        <div class="fleet-row"><b>LD-2104</b><span>West depot</span><em class="ok">On time</em></div>
+                        <div class="fleet-row"><b>LD-2130</b><span>South depot</span><em class="ok">On time</em></div>
+                      </div>
+                    </div>
+                  </div>
+                  <figcaption>Fig. 03 — Fleetbase</figcaption>
+                </figure>
+
+                <div class="project__info">
+                  <p class="project__kicker">03 — Live operations</p>
+                  <h3>Fleetbase Operations</h3>
+                  <p class="project__desc">A live command centre for dispatchers to track vehicles, loads and exceptions across every depot.</p>
+                  <dl class="project__facts">
+                    <div><dt>Industry</dt><dd>Logistics &amp; fleet</dd></div>
+                    <div><dt>Project</dt><dd>Operations dashboard</dd></div>
+                    <div><dt>Focus</dt><dd>Data-heavy UX</dd></div>
+                    <div><dt>Year</dt><dd>2026</dd></div>
+                  </dl>
+                  <button class="text-link project__open" type="button" data-project="fleet">Open case study <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 04 -->
+            <article class="project" id="project-04">
+              <div class="project__meta">
+                <span><b>Project 04</b> / 06</span>
+                <span>Discovery · AI product</span>
+                <span>2026</span>
+              </div>
+              <div class="project__grid">
+                <figure class="cover cover--signal" aria-label="Sample AI decision brief with a weekly insight card and a prompt panel.">
+                  <button class="cover__open" type="button" data-project="signal" aria-label="Open Catalyst Decision Briefs case study"></button>
+                  <div class="signal-orb" aria-hidden="true"></div>
+                  <div class="signal-card">
+                    <small>Weekly brief · Operations</small>
+                    <strong>Which routes lost time this week?</strong>
+                    <p>Three routes account for 62% of delays. Reassign two loads to cut overtime.</p>
+                    <div class="signal-tags"><span>Insight</span><span>Suggested action</span></div>
+                  </div>
+                  <div class="signal-side">
+                    <small>Ask Catalyst</small>
+                    <i></i><i></i><i></i>
+                    <span>Show the evidence →</span>
+                  </div>
+                  <figcaption>Fig. 04 — Catalyst</figcaption>
+                </figure>
+
+                <div class="project__info">
+                  <p class="project__kicker">04 — Product discovery</p>
+                  <h3>Catalyst Decision Briefs</h3>
+                  <p class="project__desc">A product discovery study that turns raw fleet data into short, useful briefs for operations teams.</p>
+                  <dl class="project__facts">
+                    <div><dt>Type</dt><dd>Product discovery</dd></div>
+                    <div><dt>Domain</dt><dd>Fleet intelligence</dd></div>
+                    <div><dt>Lens</dt><dd>Human-centred AI</dd></div>
+                    <div><dt>Year</dt><dd>2026</dd></div>
+                  </dl>
+                  <button class="text-link project__open" type="button" data-project="signal">Open case study <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 05 -->
+            <article class="project" id="project-05">
+              <div class="project__meta">
+                <span><b>Project 05</b> / 06</span>
+                <span>Concept · Mobile · Fintech</span>
+                <span>2026</span>
+              </div>
+              <div class="project__grid">
+                <figure class="cover cover--tabby" aria-label="Sample shared-expense concept showing three phone screens: a balance, a settle-up plan and a payment confirmation.">
+                  <button class="cover__open" type="button" data-project="tabby" aria-label="Open Tabby — Split & Settle case study"></button>
+                  <div class="tabby-phone tabby-phone--l">
+                    <small>Total balance</small>
+                    <strong>$1,240</strong>
+                    <span>You are owed</span>
+                    <div class="tabby-list"><i></i><i></i><i></i></div>
+                  </div>
+                  <div class="tabby-phone tabby-phone--c">
+                    <small>Tabby · Settle up</small>
+                    <strong>4 payments,<br>not 12</strong>
+                    <span class="tabby-pill">Fewest transfers</span>
+                    <div class="tabby-avatars"><b>AM</b><b>RK</b><b>SP</b><b>+3</b></div>
+                  </div>
+                  <div class="tabby-phone tabby-phone--r">
+                    <small>Pay your share</small>
+                    <strong>$310</strong>
+                    <span class="tabby-pay">Pay now</span>
+                    <p>Secure · Instant</p>
+                  </div>
+                  <figcaption>Fig. 05 — Tabby (concept)</figcaption>
+                </figure>
+
+                <div class="project__info">
+                  <p class="project__kicker">05 — Self-initiated concept</p>
+                  <h3>Tabby — Split &amp; Settle</h3>
+                  <p class="project__desc">A concept for shared expenses: keep one running tab and settle up in fewer payments.</p>
+                  <dl class="project__facts">
+                    <div><dt>Type</dt><dd>Self-initiated concept</dd></div>
+                    <div><dt>Domain</dt><dd>Consumer fintech</dd></div>
+                    <div><dt>Platform</dt><dd>iOS + Android</dd></div>
+                    <div><dt>Year</dt><dd>2026</dd></div>
+                  </dl>
+                  <button class="text-link project__open" type="button" data-project="tabby">Open case study <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 06 -->
+            <article class="project" id="project-06">
+              <div class="project__meta">
+                <span><b>Project 06</b> / 06</span>
+                <span>Concept · Brand website</span>
+                <span>2026</span>
+              </div>
+              <div class="project__grid">
+                <figure class="cover cover--trail" aria-label="Sample outdoor brand website over a mountain landscape, with a phone showing a trail booking card.">
+                  <button class="cover__open" type="button" data-project="trail" aria-label="Open Northtrail — Trail Booking case study"></button>
+                  <div class="trail-sun" aria-hidden="true"></div>
+                  <svg class="trail-hills" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+                    <path fill="#3f6f6c" d="M0 260L90 180L160 230L250 130L350 240L430 170L520 225L600 150V400H0Z"/>
+                    <path fill="#1d4145" d="M0 320L120 245L230 300L330 220L450 310L540 260L600 290V400H0Z"/>
+                    <path fill="#10282d" d="M0 360L150 315L280 350L410 300L540 345L600 330V400H0Z"/>
+                  </svg>
+                  <div class="trail-card">
+                    <small>Northtrail · Weekend escapes</small>
+                    <strong>Walk above<br>the clouds.</strong>
+                    <span>Explore treks →</span>
+                  </div>
+                  <div class="phone phone--trail">
+                    <span class="phone__notch"></span>
+                    <small>Saturday · Easy</small>
+                    <strong>Ridge trail</strong>
+                    <div class="trail-meter"><i></i></div>
+                    <p>6 km · 3 hrs · Good weather</p>
+                    <span class="phone__btn"></span>
+                  </div>
+                  <figcaption>Fig. 06 — Northtrail (concept)</figcaption>
+                </figure>
+
+                <div class="project__info">
+                  <p class="project__kicker">06 — Self-initiated concept</p>
+                  <h3>Northtrail — Trail Booking</h3>
+                  <p class="project__desc">A responsive brand and booking concept for weekend trails, built around one question: is it a good weekend to go?</p>
+                  <dl class="project__facts">
+                    <div><dt>Type</dt><dd>Self-initiated concept</dd></div>
+                    <div><dt>Domain</dt><dd>Travel &amp; outdoors</dd></div>
+                    <div><dt>Platform</dt><dd>Responsive web</dd></div>
+                    <div><dt>Year</dt><dd>2026</dd></div>
+                  </dl>
+                  <button class="text-link project__open" type="button" data-project="trail">Open case study <span aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </article>
+            </div>
+          </div>
+
+          <div class="work__more reveal">
+            <span class="label">More work in progress</span>
+            <p>New case studies and design explorations are on the way.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Approach -->
+      <section class="approach section-pad" id="approach">
+        <div class="wrap">
+          <div class="section-line">
+            <span class="label">(02) — The route</span>
+            <span class="label">How I work</span>
+          </div>
+          <div class="approach__head">
+            <h2 class="display" data-split>From first idea<br>to confident launch.</h2>
+            <p class="reveal">A simple, steady process that keeps the real problem in view from start to finish.</p>
+          </div>
+
+          <div class="route" aria-hidden="true">
+            <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+              <path class="route__base" d="M0 45 C 140 -10, 260 100, 400 45 S 660 -10, 800 45 S 1060 100, 1200 45"/>
+              <path class="route__live" d="M0 45 C 140 -10, 260 100, 400 45 S 660 -10, 800 45 S 1060 100, 1200 45"/>
+            </svg>
+            <span class="pin" style="left:0"></span><span class="pin" style="left:33.333%"></span><span class="pin" style="left:66.666%"></span>
+          </div>
+
+          <ol class="steps">
+            <li class="step reveal">
+              <div class="step__track"><span>01</span><i></i></div>
+              <p class="label">Waypoint 01</p>
+              <h3>Discover &amp; define</h3>
+              <p>Dig into goals, users and constraints to find a clear direction before a single screen is drawn.</p>
+              <ul class="tags"><li>UX audit</li><li>Interviews</li><li>User flows</li></ul>
+            </li>
+            <li class="step reveal">
+              <div class="step__track"><span>02</span><i></i></div>
+              <p class="label">Waypoint 02</p>
+              <h3>Design &amp; build</h3>
+              <p>Prototype fast, test with real tasks and grow a design system so the product stays consistent.</p>
+              <ul class="tags"><li>Prototyping</li><li>UI design</li><li>Design systems</li></ul>
+            </li>
+            <li class="step reveal">
+              <div class="step__track"><span>03</span><i></i></div>
+              <p class="label">Waypoint 03</p>
+              <h3>Launch &amp; grow</h3>
+              <p>Hand off cleanly, ship with engineering and keep refining once people use the product for real.</p>
+              <ul class="tags"><li>Handoff</li><li>QA</li><li>Iteration</li></ul>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <!-- About -->
+    <section class="about section-pad" id="about" data-nav="paper">
+      <div class="wrap">
+        <div class="section-line">
+          <span class="label">(03) — Design with Intention</span>
+          <span class="label">About</span>
+        </div>
+
+        <div class="about__grid">
+          <figure class="portrait reveal">
+            <img class="portrait__img" src="assets/portrait.jpg" alt="Portrait of Ritik Kumar, standing in a dark jacket and light shirt against a dark backdrop." width="1200" height="1600" loading="lazy" decoding="async">
+            <span class="portrait__dot" aria-hidden="true"></span>
+            <figcaption>
+              <span>Fig. 04 — Ritik Kumar</span>
+              <span>Delhi NCR, India</span>
+            </figcaption>
+          </figure>
+
+          <div class="about__copy">
+            <p class="about__lead reveal">I turn complicated ideas into products that feel <em>simple to use.</em></p>
+            <p class="about__text reveal">From early research to polished interfaces, I enjoy the whole journey. I care about the small details that help people understand a product faster, finish a task with less effort and actually enjoy the experience.</p>
+
+            <div class="about__stats reveal">
+              <div><strong>3+</strong><span>Years designing</span></div>
+              <div><strong>4+</strong><span>Projects shipped</span></div>
+              <div><strong>Open</strong><span>To new work</span></div>
+            </div>
+
+            <div class="worklog reveal">
+              <div class="worklog__head">
+                <h3>Work log</h3>
+                <span class="label">2024 — Now</span>
+              </div>
+              <ol class="timeline">
+                <li>
+                  <span class="timeline__num">1.</span>
+                  <div class="timeline__main">
+                    <span class="timeline__date">2026 — Now</span>
+                    <h4>Founding Member</h4>
+                    <p>End-to-end product design for our teams.</p>
+                  </div>
+                  <span class="timeline__place">ReadSlate</span>
+                </li>
+                <li>
+                  <span class="timeline__num">2.</span>
+                  <div class="timeline__main">
+                    <span class="timeline__date">2025 — 2026</span>
+                    <h4>Brand Designer</h4>
+                    <p>End-to-end product design for early-stage teams and small businesses.</p>
+                  </div>
+                  <span class="timeline__place">Ciliky</span>
+                </li>
+                <li>
+                  <span class="timeline__num">3.</span>
+                  <div class="timeline__main">
+                    <span class="timeline__date">2024 — 2024</span>
+                    <h4>UI/UX Designer</h4>
+                    <p>Web and mobile interfaces, from research and flows to design systems.</p>
+                  </div>
+                  <span class="timeline__place">Grovyo Platforms</span>
+                </li>
+                <li>
+                  <span class="timeline__num">4.</span>
+                  <div class="timeline__main">
+                    <span class="timeline__date">2024 — 2024</span>
+                    <h4>UI/UX Designer</h4>
+                    <p>Supported discovery, prototyping and handoff across two SaaS products.</p>
+                  </div>
+                  <span class="timeline__place">Proxz Design</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toolkit -->
+    <section class="toolkit section-pad" id="toolkit" data-nav="paper">
+      <div class="wrap">
+        <div class="section-line">
+          <span class="label">(04) — Toolkit</span>
+          <span class="label">What I use</span>
+        </div>
+        <div class="toolkit__grid">
+          <div class="toolkit__intro reveal">
+            <h2 class="display" data-split>Tools I reach for to make ideas real.</h2>
+            <p>I pick the simplest tool that gets the team to a clear, testable result.</p>
+          </div>
+          <ul class="skills">
+            <li class="skill reveal"><span class="skill__icon">◆</span><div><h3>Figma</h3><p>Product design</p></div><span class="skill__type">Daily</span></li>
+            <li class="skill reveal"><span class="skill__icon">◆</span><div><h3>Framer</h3><p>Web &amp; prototyping</p></div><span class="skill__type">Daily</span></li>
+            <li class="skill reveal"><span class="skill__icon">◆</span><div><h3>Design systems</h3><p>Components &amp; tokens</p></div><span class="skill__type">Core</span></li>
+            <li class="skill reveal"><span class="skill__icon">▲</span><div><h3>User research</h3><p>Interviews &amp; testing</p></div><span class="skill__type">Core</span></li>
+            <li class="skill reveal"><span class="skill__icon">▲</span><div><h3>Webflow</h3><p>No-code websites</p></div><span class="skill__type">Working</span></li>
+            <li class="skill reveal"><span class="skill__icon">●</span><div><h3>Adobe Creative Suite</h3><p>Visual &amp; photo editing</p></div><span class="skill__type">Working</span></li>
+            <li class="skill reveal"><span class="skill__icon">●</span><div><h3>AI-assisted workflows</h3><p>Research &amp; ideation</p></div><span class="skill__type">Working</span></li>
+            <li class="skill reveal"><span class="skill__icon">✦</span><div><h3>Front-end basics</h3><p>HTML, CSS &amp; JavaScript</p></div><span class="skill__type">Growing</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact section-pad panel--signal" id="contact" data-nav="signal">
+      <div class="wrap">
+        <div class="section-line">
+          <span class="label">(05) — Say hello</span>
+          <span class="label">Usually replies within 2 days</span>
+        </div>
+
+        <h2 class="contact__title reveal">Have a project in mind?<br>Let’s make it <em>clear.</em></h2>
+
+        <div class="contact__email-row reveal">
+          <a class="contact__email" href="mailto:thatritikkumar@gmail.com">thatritikkumar@gmail.com</a>
+          <button class="copy-btn" type="button" data-copy="thatritikkumar@gmail.com">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span class="copy-btn__label">Copy email</span>
+          </button>
+        </div>
+
+        <div class="contact__links reveal">
+          <a href="https://www.linkedin.com/in/thatritikkumar/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://dribbble.com/Thatritikkumar" target="_blank" rel="noopener noreferrer">Dribbble <span aria-hidden="true">↗</span></a>
+          <a href="https://x.com/ThatRitikKumar" target="_blank" rel="noopener noreferrer">X <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <footer class="footer">
+          <span>© 2026 Ritik Kumar</span>
+          <span class="hide-mobile">Designed with care · Built to be edited</span>
+          <a href="#top">Back to top ↑</a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Case-study pop-up -->
+  <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-title">
+    <div class="case-dialog__inner">
+      <button class="case-dialog__close" type="button" aria-label="Close case study">Close <span aria-hidden="true">×</span></button>
+      <p class="label" id="case-kicker"></p>
+      <h2 id="case-title"></h2>
+      <p class="case-dialog__summary" id="case-summary"></p>
+      <div class="case-dialog__grid">
+        <div><h3>The challenge</h3><p id="case-challenge"></p></div>
+        <div><h3>My approach</h3><p id="case-approach"></p></div>
+        <div><h3>The outcome</h3><p id="case-outcome"></p></div>
+      </div>
+      <div class="case-dialog__foot">
+        <p>Sample case study — replace this text with your own project story.</p>
+        <a class="btn btn--solid" href="#contact" id="case-contact">Start a conversation</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
